@@ -1,0 +1,45 @@
+services:
+  api:
+    image: soggybiceps/estate-api:latest
+    container_name: estate-api
+    ports:
+      - "3000:8800"
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-mongodb://mongo:27017/estate}
+      - CLIENT_URL=${CLIENT_URL:-http://localhost:8080}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  socket:
+    image: soggybiceps/estate-socket:latest
+    container_name: estate-socket
+    ports:
+      - "5000:4000"
+    environment:
+      - CLIENT_URL=${CLIENT_URL:-http://localhost:8080}
+    restart: unless-stopped
+
+  client:
+    image: soggybiceps/estate-client:latest
+    container_name: estate-client
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+      - socket
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    container_name: estate-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+
